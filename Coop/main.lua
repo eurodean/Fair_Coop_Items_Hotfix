@@ -1,6 +1,7 @@
--- Fair Co-Op Items by Amusedd | Disconnect Hotfix + multiplayer allocation
+-- Coop v1.0.0 | Dom1ty & MistaTsoi
+-- Based on Fair Co-Op Items v1.5 by Amusedd
 -- https://steamcommunity.com/sharedfiles/filedetails/?id=2678027825
-local mod = RegisterMod("Fair Co-Op Items - Disconnect Hotfix", 1)
+local mod = RegisterMod("Coop", 1)
 if not REPENTANCE then return end
 
 local game = Game()
@@ -14,7 +15,7 @@ local rooms = {
 }
 
 -- Never retain entity userdata across callbacks. A dead or missing owner
--- releases the pickup without shifting everybody else's allocation.
+-- hides the label without shifting everybody else's allocation.
 local allocations, current = {}, nil
 local function roster()
     local order, active = {}, {}
@@ -126,16 +127,6 @@ local function ownerOf(pickup)
     end
 end
 
-local function collide(_, pickup, other)
-    local owner = ownerOf(pickup)
-    if not owner or not other or not other:Exists() or other.Type ~= EntityType.ENTITY_PLAYER then return end
-    local p = other:ToPlayer()
-    local main = p and p:GetMainTwin()
-    if not main or main.InitSeed == owner then return end
-    local _, active = roster()
-    if active[owner] then return true end
-end
-
 local function transfer()
     if not current then return end
     local order, active = roster()
@@ -175,5 +166,4 @@ mod:AddCallback(ModCallbacks.MC_POST_GAME_END, reset)
 mod:AddCallback(ModCallbacks.MC_PRE_GAME_EXIT, reset)
 mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, newRoom)
 if localTransfers then mod:AddCallback(ModCallbacks.MC_POST_UPDATE, transfer) end
-mod:AddCallback(ModCallbacks.MC_PRE_PICKUP_COLLISION, collide, collectible)
 mod:AddCallback(ModCallbacks.MC_POST_PICKUP_RENDER, render, collectible)

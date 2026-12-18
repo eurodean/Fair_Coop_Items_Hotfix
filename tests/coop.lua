@@ -38,14 +38,14 @@ local function spawn(_,_,id)
 end
 Isaac = {GetPlayer=function(i) return players[i+1] end, GetRoomEntities=function() return items end,
          Spawn=spawn, WorldToRenderPosition=self, RenderScaledText=function(s) label=s end}
-dofile("fair_coop_items_hotfix/main.lua")
+dofile("Coop/main.lua")
 local function enter(n,k,count)
     cb.MC_PRE_GAME_EXIT()
     players, items, kind, first = {}, {}, k, true
     for i=1,n do players[i]=player(i) end
     for i=1,count do spawn(nil,nil,7).OptionsPickupIndex=9 end
 end
-local function blocked(i,j) return cb.MC_PRE_PICKUP_COLLISION(nil,items[i],players[j]) end
+local function blocked(i,j) local f=cb.MC_PRE_PICKUP_COLLISION; return f and f(nil,items[i],players[j]) end
 local function draw(i)
     label=nil
     cb.MC_POST_PICKUP_RENDER(nil,items[i])
@@ -58,7 +58,7 @@ for n=1,4 do
         assert(#items==n)
         for i=1,n do
             assert(draw(i)==(n>1 and "P"..i or nil))
-            for j=1,n do assert((not blocked(i,j))==(i==j)) end
+            for j=1,n do assert(not blocked(i,j)) end
         end
         cb.MC_POST_NEW_ROOM()
         first=false
@@ -70,12 +70,12 @@ enter(4,1,1)
 cb.MC_POST_NEW_ROOM()
 for _,field in ipairs({"dead","ghost","gone"}) do
     players[2][field]=true
-    assert(not draw(2) and not blocked(2,1) and blocked(3,1))
+    assert(not draw(2) and not blocked(2,1) and not blocked(3,1))
     players[2]=player(2)
-    assert(draw(2)=="P2" and blocked(2,1))
+    assert(draw(2)=="P2" and not blocked(2,1))
 end
 table.remove(players,2)
-assert(not draw(2) and not blocked(2,1) and not blocked(3,2) and blocked(3,1))
+assert(not draw(2) and not blocked(2,1) and not blocked(3,2) and not blocked(3,1))
 enter(4,1,2)
 cb.MC_POST_NEW_ROOM()
 assert(#items==8)
@@ -103,7 +103,7 @@ for _,p in ipairs(items) do p.OptionsPickupIndex=0 end
 cb.MC_POST_NEW_ROOM()
 assert(#items==4 and items[3].SubType==7 and draw(4)=="P4")
 assert(not cb.MC_POST_UPDATE)
-local file=assert(io.open("fair_coop_items_hotfix/main.lua"))
+local file=assert(io.open("Coop/main.lua"))
 local source=file:read("*a")
 file:close()
 assert(load((source:gsub("local localTransfers = false","local localTransfers = true"))))()
@@ -112,7 +112,7 @@ Input={IsActionTriggered=function(_,c) return c==3 end}
 enter(4,1,1)
 cb.MC_POST_NEW_ROOM()
 cb.MC_POST_UPDATE()
-assert(draw(4)=="P1" and not blocked(4,1) and blocked(4,4))
+assert(draw(4)=="P1" and not blocked(4,1) and not blocked(4,4))
 Input.IsActionTriggered=function() return true end
 cb.MC_POST_UPDATE()
 assert(draw(4)=="P2" and draw(2)=="P3")

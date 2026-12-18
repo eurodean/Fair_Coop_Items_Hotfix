@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<metadata>
+    <name>Coop</name>
+    <directory>Coop</directory>
+    <description>Coop · Dom1ty &amp; MistaTsoi
+支持 2～4 人合作。P1～P4 仅作提示，所有玩家均可自由拾取。请停用旧版本，联机玩家使用相同版本。
+
+Free pickup for 2–4 players. Disable older copies and use the same build on all clients.
+
+Based on Fair Co-Op Items v1.5 by Amusedd
+https://steamcommunity.com/sharedfiles/filedetails/?id=2678027825</description>
+    <version>1.0.0</version>
+    <visibility>Private</visibility>
+    <tag id="Lua"/>
+    <tag id="Tweaks"/>
+</metadata>

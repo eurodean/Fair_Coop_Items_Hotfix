@@ -1,16 +1,22 @@
-# Fair Co-Op Items — Multiplayer Hotfix
+# Coop
 
-**v1.6.0 · Repentance+**
+**v1.0.0 · Repentance+**
 
-基于 [Amusedd 的 Fair Co-Op Items v1.5](https://steamcommunity.com/sharedfiles/filedetails/?id=2678027825)，整合 v1.5.1 的掉线保护与多人分配逻辑。
+Dom1ty 与 MistaTsoi 共同维护的首个 Coop 版本。为多人队伍补充房间奖励，保留自由拾取。
 
 ## 安装
 
-下载源码后，只把 `fair_coop_items_hotfix` 文件夹复制到游戏的 `mods` 目录，停用原版和其他副本，重启游戏。所有联机玩家使用同一份代码和设置。若已直接在游戏模组目录检出整个仓库，根目录入口会加载同一份代码，无需再复制子目录。
+将 `Coop-v1.0.0.zip` 解压到游戏的 `mods` 目录，确认存在 `mods/Coop/main.lua`。停用 Fair Co-Op Items 及旧修复版，避免重复生成奖励。所有玩家使用同一版本。
+
+下载源码后，只把 `Coop` 文件夹复制到游戏的 `mods` 目录，停用原版和其他副本，重启游戏。所有联机玩家使用同一份代码和设置。若已直接在游戏模组目录检出整个仓库，根目录入口会加载同一份代码，无需再复制子目录。
 
 ## 玩法
 
 - 首次进入有免费道具的宝箱房、天使房或星象房时，先分配原有奖励，再为缺少奖励的存活玩家补充道具。原有的多选一组保持在一起。
-- 按进房时的玩家编号标记归属。玩家死亡、离队或暂时不可用时，其标记消失，其他玩家可以拾取。相同身份恢复时，尚未拾取的道具恢复归属。
+- P1～P4 只作提示，任何玩家都能拾取不同组的奖励。同组多选一仍然有效。死亡或离队时只隐藏对应标记。
 - Boss 房、包含付费道具的房间和单人游戏保留原版规则。归属仅保存在当前游戏进程中，退出续局后可能丢失。
-- 本地合作可将模组脚本中的 `localTransfers` 改为 `true`，按 DROP 将当前房间自己的奖励转给下一位存活玩家。联机请保持关闭。
+- 本地合作可将模组脚本中的 `localTransfers` 改为 `true`，按 DROP 将当前房间自己的标记转给下一位存活玩家。联机请保持关闭。
+
+## 致谢
+
+基于 [Amusedd 的 Fair Co-Op Items v1.5](https://steamcommunity.com/sharedfiles/filedetails/?id=2678027825) 开发。
