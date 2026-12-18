@@ -3,23 +3,10 @@
     <name>Fair Co-Op Items</name>
     <directory>fair co-op items</directory>
     
-    <description>REPENTANCE ONLY
-
-(This is a complete rework of my original mod, &quot;Yet Another Co-Op Items Mod&quot;, same concept, but a lot more stable and better written then the previous)
-
-This mod, like many others, makes coop gameplay more balanced by changing how item rooms and such. This twist with this one is how it manages this.
-
-In treasure, angel, and planetarium rooms, there will be extra item pedestals for each player in the game. However, all of these pedestals will be avaliable at once, with no borders, yet they will be assigned to a certain player.
-
-When a pedestal is assigned to a certain player, only that player in particular can actually grab it. It'll be obvious if a pedestal is assigned to player and to what player, since a nice overlay will appear with the player number and icon to who it belongs to.
-
-In boss rooms, pedestals will change the selected player as the item changes.
-
-Players can press the DROP key (Left-Ctrl on Keyboard, Right Trigger on Controller) to change the owner of a pedestal.
-
-Todo:
-- Fair balancing for Satanic Bible and Tainted Keeper
-- Reimplement fixes for rerolling and void that makes it to where only an owner of a pedestal can affect it.</description>
+    <description>Fair Co-Op Items - multiplayer hotfix (dev)
+Treasure, angel and planetarium rooms grant extra choices for active players.
+Absent owners release their items. Boss rewards and paid rooms use vanilla rules.
+DROP transfers are opt-in for local co-op only. Online synchronization is unverified.</description>
     <version>1.5</version>
     <visibility>Public</visibility>
     <tag id="Lua"/>
