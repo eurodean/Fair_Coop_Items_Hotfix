@@ -52,28 +52,7 @@ local function draw(i)
     cb.MC_POST_PICKUP_RENDER(nil,items[i])
     return label
 end
--- Default build must not handle inputs or veto pickups.
-assert(not cb.MC_POST_UPDATE and not cb.MC_PRE_PICKUP_COLLISION and not cb.MC_PRE_MOD_UNLOAD)
-for n=1,4 do
-    for k=1,3 do
-        enter(n,k,1)
-        cb.MC_POST_NEW_ROOM()
-        assert(#items==n)
-        for i=1,n do
-            assert(draw(i)==(n>1 and "P"..i or nil))
-            for j=1,n do assert(not blocked(i,j)) end
-        end
-    end
-end
-print("PASS: transfers disabled, free pickup and markers for 1-4 players")
-
--- Exercise the dormant implementation in memory only.
-local file=assert(io.open("Coop/main.lua","r"))
-local code,count=file:read("*a"):gsub("local ENABLE_TRANSFERS = false","local ENABLE_TRANSFERS = true")
-file:close()
-assert(count==1)
-cb={}
-assert(load(code))()
+assert(cb.MC_POST_UPDATE and cb.MC_PRE_PICKUP_COLLISION)
 for n=1,4 do
     for k=1,3 do
         enter(n,k,1)

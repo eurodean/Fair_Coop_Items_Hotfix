@@ -6,8 +6,8 @@ if not REPENTANCE then return end
 local game = Game()
 local collectible = PickupVariant.PICKUP_COLLECTIBLE
 local FREE = "FREE"
--- Experimental. Keep off until transfers are synchronized across peers.
-local ENABLE_TRANSFERS = false
+-- Experimental. Touch transfers enabled for multiplayer testing.
+local ENABLE_TRANSFERS = true
 local RANGE, HOLD, TIMEOUT = 80, 15, 150
 local rooms, current, pending, held, releaseLock = {}, nil, {}, {}, {}
 
