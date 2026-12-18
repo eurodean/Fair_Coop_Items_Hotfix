@@ -18,8 +18,8 @@ local function player(id)
     GetPlayerType=function() return 0 end}
 end
 local live={player(1),player(2)}
-local room={GetSpawnSeed=function() return 42 end,GetType=function() return 1 end,IsFirstVisit=yes}
-function Game() return {GetRoom=function() return room end, GetNumPlayers=function() return #live end,
+local room={GetSpawnSeed=function() return 42 end,GetType=function() return 3 end,IsFirstVisit=yes}
+function Game() return {IsGreedMode=no,GetRoom=function() return room end, GetNumPlayers=function() return #live end,
     GetItemPool=yes} end
 function RNG() return {SetSeed=yes} end
 local function item()
@@ -41,15 +41,15 @@ end
 assert(draw(b)=='P2')
 live[2].Exists=function() error('stale handle') end
 live={player(1)}
-assert(not draw(b) and draw(a)=='P1')
+assert(draw(b)=="FREE" and draw(a)=='P1')
 live={player(1),player(3)}
 live[2].Index=2 -- reused entity index, different identity
-assert(not draw(b) and draw(a)=='P1')
+assert(draw(b)=="FREE" and draw(a)=='P1')
 live={player(2),player(1)}
 assert(draw(b)=='P2' and draw(a)=='P1')
 live[1].GetMainTwin=function() return nil end
-assert(not draw(b) and draw(a)=='P1')
+assert(draw(b)=="FREE" and draw(a)=='P1')
 live={}
-assert(not draw(a) and not draw(b))
+assert(draw(a)=="FREE" and draw(b)=="FREE")
 assert(not draw(item()))
 print('PASS: disconnect, stale handle, replacement, reordered slots, missing twin, empty roster')

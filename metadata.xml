@@ -3,13 +3,13 @@
     <name>Coop</name>
     <directory>fair co-op items</directory>
     <description>Coop · Dom1ty &amp; MistaTsoi
-支持 2～4 人合作。P1～P4 仅作提示，所有玩家均可自由拾取。请停用旧版本，联机玩家使用相同版本。
+支持 2～4 人合作。编号道具由对应玩家拾取。短按 DROP 预选，按提示键 Enter 或 Insert 确认，手柄碰底座确认。FREE 为公共道具。请停用旧版本，联机玩家使用相同版本。
 
-Free pickup for 2–4 players. Disable older copies and use the same build on all clients.
+Tap DROP to preview a transfer, then press the displayed key (gamepad: touch pedestal). FREE items are public. Disable older copies and use the same build on all clients.
 
 Based on Fair Co-Op Items v1.5 by Amusedd
 https://steamcommunity.com/sharedfiles/filedetails/?id=2678027825</description>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
     <visibility>Private</visibility>
     <tag id="Lua"/>
     <tag id="Tweaks"/>
