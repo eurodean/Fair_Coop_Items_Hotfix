@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<metadata>
+    <name>Fair Co-Op Items - Disconnect Hotfix</name>
+    <directory>fair_coop_items_hotfix</directory>
+    <description>非官方修复版，基于 Amusedd 的 Fair Co-Op Items v1.5。可独立使用，无需安装原版。若已安装原版，请在 MODS 菜单停用原版。联机玩家请使用同一版本。
+
+玩家断线或角色暂时不可用时，暂停绘制道具归属标记，避免访问失效的玩家对象。道具列表为空时跳过绘制。本补丁不解决联机失步本身。
+
+Unofficial hotfix for Fair Co-Op Items v1.5 by Amusedd. Standalone. No original mod required. If installed, disable the original. Use the same build on all clients.
+
+Skips ownership markers when a room participant is missing and handles missing pedestal lists. This targets a render crash after a disconnect. It does not prevent network desyncs.
+
+Original / 原作
+https://steamcommunity.com/sharedfiles/filedetails/?id=2678027825</description>
+    <version>1.5.1</version>
+    <visibility>Private</visibility>
+    <tag id="Lua"/>
+    <tag id="Tweaks"/>
+</metadata>
