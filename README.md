@@ -1,6 +1,6 @@
 # Fair Co-Op Items — Multiplayer Hotfix
 
-**v1.6.0 · Repentance+ · 2～4 人合作**
+**v1.6.0 · Repentance+**
 
 基于 [Amusedd 的 Fair Co-Op Items v1.5](https://steamcommunity.com/sharedfiles/filedetails/?id=2678027825)，整合 v1.5.1 的掉线保护与多人分配逻辑。
 
@@ -14,9 +14,3 @@
 - 按进房时的玩家编号标记归属。玩家死亡、离队或暂时不可用时，其标记消失，其他玩家可以拾取。相同身份恢复时，尚未拾取的道具恢复归属。
 - Boss 房、包含付费道具的房间和单人游戏保留原版规则。归属仅保存在当前游戏进程中，退出续局后可能丢失。
 - 本地合作可将模组脚本中的 `localTransfers` 改为 `true`，按 DROP 将当前房间自己的奖励转给下一位存活玩家。联机请保持关闭。
-
-## 验证
-
-在仓库根目录用 Lua 5.3 运行 `lua tests/render.lua` 和 `lua tests/coop.lua`。测试模拟了掉线、替换玩家、顺序变化、死亡、复活及 1～4 人拾取。尚未完成真实联机验证，不能保证消除失步。
-
-历史文件 `changes.patch` 仅对应 v1.5.1，无需应用。
