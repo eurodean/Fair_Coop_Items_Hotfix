@@ -26,7 +26,7 @@ function Game()
 end
 local function self(x) return x end
 local function player(i)
-    return {Position=Vector(50,0), Type=1, Variant=0, Index=i, InitSeed=100+i, ControllerIndex=i-1,
+    return {Position=Vector(50,0), Velocity=Vector(0,0), GetFireDirection=function(p) return p.aim or -1 end, Type=1, Variant=0, Index=i, InitSeed=100+i, ControllerIndex=i-1,
         GetMainTwin=self, ToPlayer=self, Exists=function(p) return not p.gone end,
         IsDead=function(p) return p.dead end, IsCoopGhost=function(p) return p.ghost end,
         GetBabySkin=function() return 0 end, GetPlayerType=function() return 1 end}
@@ -52,6 +52,28 @@ local function draw(i)
     cb.MC_POST_PICKUP_RENDER(nil,items[i])
     return label
 end
+-- Default build must not handle inputs or veto pickups.
+assert(not cb.MC_POST_UPDATE and not cb.MC_PRE_PICKUP_COLLISION and not cb.MC_PRE_MOD_UNLOAD)
+for n=1,4 do
+    for k=1,3 do
+        enter(n,k,1)
+        cb.MC_POST_NEW_ROOM()
+        assert(#items==n)
+        for i=1,n do
+            assert(draw(i)==(n>1 and "P"..i or nil))
+            for j=1,n do assert(not blocked(i,j)) end
+        end
+    end
+end
+print("PASS: transfers disabled, free pickup and markers for 1-4 players")
+
+-- Exercise the dormant implementation in memory only.
+local file=assert(io.open("Coop/main.lua","r"))
+local code,count=file:read("*a"):gsub("local ENABLE_TRANSFERS = false","local ENABLE_TRANSFERS = true")
+file:close()
+assert(count==1)
+cb={}
+assert(load(code))()
 for n=1,4 do
     for k=1,3 do
         enter(n,k,1)
@@ -104,25 +126,12 @@ for _,p in ipairs(items) do p.OptionsPickupIndex=0 end
 cb.MC_POST_NEW_ROOM()
 assert(#items==12 and items[3].SubType==7 and draw(10)=="P4")
 
-local down={}
-local entry=nil
-Keyboard={KEY_ENTER=257,KEY_KP_ENTER=335,KEY_INSERT=260}
-Options={OnlineChatEnabled=true}
-ButtonAction={ACTION_DROP=1}
-Input={IsActionPressed=function(_,c) return down[c] end}
-Input.IsButtonTriggered=function(k,c) return c==0 and k==entry end
-Input.IsButtonPressed=Input.IsButtonTriggered
+Direction={UP=1,RIGHT=2,DOWN=3,LEFT=4,NO_DIRECTION=-1}
 local function frames(n) for _=1,n do cb.MC_POST_UPDATE() end end
-local function confirmKey(k)
-    entry=k or Keyboard.KEY_ENTER
-    frames(1)
-    entry=nil
-    frames(1)
-end
-local function tap(i,n)
-    down[i-1]=true
-    frames(n or 1)
-    down[i-1]=nil
+local function aim(i,d,n)
+    players[i].aim=d
+    frames(n or 15)
+    players[i].aim=nil
     frames(1)
 end
 for k=2,5 do
@@ -141,95 +150,55 @@ enter(4,1,1)
 cb.MC_POST_NEW_ROOM()
 assert(#items==1)
 greed=false
-enter(4,1,2)
-cb.MC_POST_NEW_ROOM()
-tap(1,12)
-assert(draw(1)=="P1")
-for i=2,4 do
-    tap(1)
-    assert(draw(1)=="P1 > P"..i.." [ENTER]" and blocked(1,i))
+-- Replay identical game actions with different local input and player order.
+local function replay(remote)
+    Input={IsActionPressed=function() return remote end, IsButtonTriggered=function() return not remote end}
+    Options={OnlineChatEnabled=remote}
+    enter(4,1,2)
+    cb.MC_POST_NEW_ROOM()
+    local i=1
+    if remote then
+        players[1],players[3]=players[3],players[1]
+        i=3
+        players[i].ControllerIndex=7
+    end
+    aim(i,Direction.RIGHT,5)
+    assert(draw(1)=="P1")
+    aim(i,Direction.LEFT)
+    assert(draw(1)=="P1 > P4 [TOUCH]" and blocked(1,4))
+    assert(blocked(1,i) and draw(2)=="P4" and not blocked(2,4))
+    assert(Options.OnlineChatEnabled==remote)
+    return draw(1)
 end
-assert(not Options.OnlineChatEnabled and blocked(1,1) and draw(2)=="P1 > P4 [ENTER]")
-confirmKey()
-assert(Options.OnlineChatEnabled)
-assert(blocked(1,1) and draw(2)=="P4" and not blocked(2,4) and blocked(1,1))
-tap(2)
-frames(151)
-assert(draw(3)=="P2")
-tap(2)
-players[2].Position=Vector(100,0)
-frames(1)
-assert(draw(3)=="P2")
-enter(4,1,1)
+assert(replay(false)==replay(true))
+enter(2,1,1)
 cb.MC_POST_NEW_ROOM()
-for i=1,4 do tap(1) end
-assert(draw(1)=="P1 > FREE [ENTER]" and blocked(1,2))
+aim(1,Direction.LEFT)
+assert(draw(1)=="P1")
+players[1].Velocity.X=2
+aim(1,Direction.RIGHT)
+assert(draw(1)=="P1")
+players[1].Velocity.X=0
+aim(1,Direction.RIGHT)
+frames(151)
+assert(draw(1)=="P1")
+aim(1,Direction.RIGHT)
+players[1].Position=Vector(100,0)
+frames(1)
+assert(draw(1)=="P1")
+players[1].Position=Vector(50,0)
+aim(1,Direction.RIGHT)
+players[2].dead=true
+frames(1)
+assert(draw(1)=="P1")
+players[2].dead=false
+aim(1,Direction.UP)
+assert(draw(1)=="P1 > FREE [TOUCH]")
 players[1].Position=Vector(20,0)
 assert(blocked(1,1))
-confirmKey(Keyboard.KEY_KP_ENTER)
 frames(3)
 assert(blocked(1,1) and not blocked(1,2) and draw(1)=="FREE")
 players[1].Position=Vector(100,0)
 frames(1)
 assert(not blocked(1,1))
-tap(2)
-players[3].dead=true
-frames(1)
-assert(draw(2)=="P2")
-tap(2)
-assert(draw(2)=="P2 > P4 ?")
-tap(2)
-tap(2)
-assert(draw(2)=="P2 > P1 ?")
-tap(2)
-assert(draw(2)=="P2 > P2 ?" and blocked(2,2) and draw(2)=="P2")
-enter(2,1,1)
-cb.MC_POST_NEW_ROOM()
-players[1].Position=Vector(200,0)
-tap(1)
-assert(Options.OnlineChatEnabled)
-players[1].Position=Vector(50,0)
-tap(1)
-tap(1)
-tap(1)
-assert(draw(1)=="P1 > P1 [ENTER]" and not Options.OnlineChatEnabled)
-confirmKey()
-assert(draw(1)=="P1" and Options.OnlineChatEnabled)
-tap(1)
-frames(151)
-assert(Options.OnlineChatEnabled and draw(1)=="P1")
-tap(1)
-cb.MC_POST_NEW_ROOM()
-assert(Options.OnlineChatEnabled)
-Options.OnlineChatEnabled=false
-tap(1)
-confirmKey()
-assert(not Options.OnlineChatEnabled)
-local function checkFallback(options)
-    Options=options
-    enter(2,1,1)
-    cb.MC_POST_NEW_ROOM()
-    tap(1)
-    assert(draw(1)=="P1 > P2 [INS]")
-    confirmKey()
-    assert(draw(1)=="P1 > P2 [INS]" and blocked(1,2))
-    confirmKey(Keyboard.KEY_INSERT)
-    assert(draw(1)=="P2")
-end
-checkFallback(nil)
-checkFallback(setmetatable({}, {__index=function() return true end,
-    __newindex=function() error("read only") end}))
-checkFallback(setmetatable({}, {__index=function() return true end,__newindex=noop}))
-Options={OnlineChatEnabled=true}
-enter(2,1,1)
-cb.MC_POST_NEW_ROOM()
-tap(1)
-entry=Keyboard.KEY_ENTER
-frames(2)
-assert(not Options.OnlineChatEnabled and draw(1)=="P2")
-entry=nil
-frames(1)
-assert(Options.OnlineChatEnabled)
-print("PASS: missing, read-only, ignored writes, Insert fallback and Enter release")
-print("PASS: Enter, keypad, self-confirm, no nearby pickup, chat restoration and missing API")
-print("PASS: reward groups, prices, 1-4 players, preview, confirm, FREE, long press, timeout, cancellation")
+print("PASS: alternate local inputs, touch, FREE, choices, movement, timeout, lost targets")
